@@ -9,6 +9,30 @@ backup step, migration ordering, and rollback for each deployment path.
 
 ## [Unreleased]
 
+### Updated
+
+- Chainsaw 2.18.1, Hayabusa 4.5.1, RSigma 0.29.0 and Zircolite 4.10.2 (image pinned by
+  digest for AMD64 and ARM64), with fresh rule snapshots for all five engines. ChopChopGo
+  stays at 1.1.0, with refreshed SigmaHQ Linux rules. Chainsaw, ChopChopGo and RSigma read
+  the same SigmaHQ commit.
+- Checked against eight real EVTX uploads (8 MB to 213 MB) and every sample log: 29 of 32
+  engine runs report the same findings as before. The other three are one new SigmaHQ rule,
+  *Suspicious Network Command*, matching four events in one file. Zircolite reads a large
+  EVTX on several cores and finished the 213 MB file in a third of the time.
+- Hayabusa 4.5 no longer skips some valid records at the end of an EVTX chunk, and now
+  spells binary GUIDs in braces, as Event Viewer does. The process tree already treated
+  both spellings as one process.
+
+### Fixed
+
+- Zircolite 4.10 changed the summary LogsTotal reads. Read as before, a run that found
+  nothing would have shown an unknown completion instead of complete, a large EVTX would
+  have lost its event count, and a partial scan that found something would have shown as
+  complete. The adapter now reads 4.10's own scan status, so a partial, interrupted or
+  failed scan is incomplete, and takes the event count from the summary.
+- The journald workflow's Zircolite settings follow 4.9 and later: empty values are kept,
+  so rules that test for an empty field match as written.
+
 ## [1.4.2] — 2026-11-28
 
 ### Fixed
