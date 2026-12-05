@@ -143,7 +143,7 @@ if [ -n "${ARCHIVE:-}" ] || [ -n "${VERSION:-}" ]; then
        Got: $(basename "$target")" ;;
   esac
 
-  if echo "$target" | grep -qE '^https?://'; then
+  if grep -qE '^https?://' <<<"$target"; then
     # Downloaded ONCE, here, and scp'd to every host — not fetched per host. Hosts on a
     # closed network never reach the release server at all, which is the point.
     dest="$(pwd)/$(basename "${target%%\?*}")"

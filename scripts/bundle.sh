@@ -314,19 +314,19 @@ do_verify() {
   listed=$(7z l -ba -slt "$bundle" | sed -n 's/^Path = //p')
   # if/then, not `A && B || C`: that runs C whenever B fails too, so a verdict helper
   # returning non-zero would report both outcomes for one check.
-  if echo "$listed" | grep -q "$archive"; then
+  if grep -q "$archive" <<<"$listed"; then
     v_pass "the release archive is inside"
   else
     v_fail "the manifest names ${archive} and the bundle does not contain it"
   fi
-  if echo "$listed" | grep -q 'images/logstotal.tar'; then
+  if grep -q 'images/logstotal.tar' <<<"$listed"; then
     v_pass "the application image is inside"
   else
     v_fail "no application image — every host would have to build one"
   fi
   # Checked separately, because a bundle missing ONLY this one would pass every other check
   # and then fail the deploy at its last step with `No such image: logstotal-garage:latest`.
-  if echo "$listed" | grep -q 'images/logstotal-garage.tar'; then
+  if grep -q 'images/logstotal-garage.tar' <<<"$listed"; then
     v_pass "the garage (S3) image is inside"
   else
     v_fail "no garage image — the control plane cannot start with the s3 profile on"

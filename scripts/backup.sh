@@ -75,7 +75,7 @@ do_sqlite() {
   DEST="backups/logstotal-${STAMP}.db"
   if command -v sqlite3 >/dev/null 2>&1; then
     sqlite3 "$DB" ".backup '${DEST}'"
-  elif [ -f docker-compose.yml ] && docker compose config --services 2>/dev/null | grep -qx web; then
+  elif [ -f docker-compose.yml ] && grep -qx web < <(docker compose config --services 2>/dev/null); then
     info "host sqlite3 not found — backing up via the web container (Python sqlite3 module)"
     case "$DB" in
       "$(pwd)/data/"*) CONTAINER_DB="/data/${DB#"$(pwd)/data/"}" ;;
@@ -197,7 +197,7 @@ Create one first: ./logstotal backup:sqlite | ./logstotal backup:postgres | ./lo
         v_fail "$BACKUP is empty."
         exit 1
       fi
-      if gunzip -c "$BACKUP" 2>/dev/null | head -c 4096 | grep -q "PostgreSQL database dump"; then
+      if grep -q "PostgreSQL database dump" < <(gunzip -c "$BACKUP" 2>/dev/null | head -c 4096); then
         v_pass "$BACKUP is a valid, non-empty PostgreSQL dump."
       else
         v_fail "$BACKUP does not contain the expected 'PostgreSQL database dump' header — likely not a pg_dump output."

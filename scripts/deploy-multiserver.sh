@@ -1053,7 +1053,7 @@ fi
 EOS
   ) || die "refusing to roll back: ${cp}'s bundled service data could not be checked (the reason
        is above). Nothing was stopped or restored."
-  if printf '%s\n' "$out" | grep -qx postgres-gone; then
+  if grep -qx postgres-gone <<<"$out"; then
     die "refusing to roll back: on ${cp}, the database cannot be returned:
 $(service_data_pg16_gone)
        Nothing was stopped or restored. See docs/runbooks/upgrading.md#service-data."
