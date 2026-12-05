@@ -37,7 +37,7 @@ Exports come in two layouts: a bare sequence of `<Event>` elements (`wevtutil qe
 
 ### RSigma on Windows logs
 
-Windows Full Analysis includes RSigma **0.25.0**, running locally on Linux x86-64,
+Windows Full Analysis includes RSigma **0.29.0**, running locally on Linux x86-64,
 Linux ARM64 or macOS Apple Silicon. Its Linux x86-64 binary requires **glibc 2.39 or
 newer**; the ARM64 binary requires **glibc 2.34 or newer**. Use the LogsTotal worker image
 on older hosts. RSigma batch evaluation is single-threaded: omit `threads` or set it to `1`.
@@ -237,7 +237,7 @@ new rules, configuration or coverage, and does not establish that a threat was r
 For a reproducible single-tool update, use an exact release tag and rules commit:
 
 ```bash
-./logstotal tools:update -- rsigma --version v0.28.0 --rules-ref 876eb7b8cfbcce4d690dff8c3439ecdc7dc8175f --allow-major
+./logstotal tools:update -- rsigma --version v0.29.0 --rules-ref 9688134317a26242bf6e3a1a047e2a4451fcd648 --allow-major
 ```
 
 The updater resolves refs to commits and records checksums. `--allow-major` also applies
