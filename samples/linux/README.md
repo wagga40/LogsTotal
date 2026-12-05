@@ -28,7 +28,7 @@ downloaded or executed. Only the *shape* of `_CMDLINE` matters, because that is
 what the Sigma process-creation rules key on.
 
 Produces **49 detections across 8 rules** with `linux_journald.yml`
-(Zircolite 4.8.0, November 2026 `rules_linux.json`, `zircolite_journald.yaml` aliases).
+(Zircolite 4.10.2, December 2026 `rules_linux.json`, `zircolite_journald.yaml` aliases).
 All 181 events parse. Upstream renamed *Local System Accounts Discovery - Linux* and
 added *System Network Connections Discovery - Linux*; the other hits are unchanged:
 

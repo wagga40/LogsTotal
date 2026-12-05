@@ -18,11 +18,11 @@ Each tool's upstream licence text is committed alongside its binaries in
 
 | Component | Version | Licence | Upstream (corresponding source) |
 |---|---|---|---|
-| **Chainsaw** | 2.18.0 | GPL-3.0-only | <https://github.com/WithSecureOpenSource/chainsaw> |
-| **Hayabusa** | 4.4.0 | AGPL-3.0-only | <https://github.com/Yamato-Security/hayabusa> |
+| **Chainsaw** | 2.18.1 | GPL-3.0-only | <https://github.com/WithSecureOpenSource/chainsaw> |
+| **Hayabusa** | 4.5.1 | AGPL-3.0-only | <https://github.com/Yamato-Security/hayabusa> |
 | **ChopChopGo** | 1.1.0 | GPL-3.0-only | <https://github.com/M00NLIG7/ChopChopGo> |
-| **RSigma** | 0.28.0 | MIT | <https://github.com/timescale/rsigma/tree/v0.28.0> |
-| **Zircolite** | 4.8.0, image `wagga40/zircolite` | LGPL-3.0-only | <https://github.com/wagga40/Zircolite> |
+| **RSigma** | 0.29.0 | MIT | <https://github.com/timescale/rsigma/tree/v0.29.0> |
+| **Zircolite** | 4.10.2, image `wagga40/zircolite` | LGPL-3.0-only | <https://github.com/wagga40/Zircolite> |
 | **Tailwind CSS CLI** (standalone, build-time only) | 4.3.5 | MIT | <https://github.com/tailwindlabs/tailwindcss> |
 
 **Binaries under GPL-3.0 and AGPL-3.0 carry a corresponding-source obligation.** The

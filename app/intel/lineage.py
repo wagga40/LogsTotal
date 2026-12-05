@@ -77,10 +77,11 @@ def _clean(val: object) -> str | None:
 def _clean_guid(val: object) -> str | None:
     """`_clean`, spelled one way: no braces, lowercase.
 
-    Engines built on evtx 0.15 or later (Chainsaw 2.18, Zircolite 4.8, RSigma 0.26) write
-    `{0197231e-…}`, and the others write `0197231E-…`. Nodes and parent links are keyed on
-    this string, so two spellings would split one process into two nodes and leave a child
-    without the parent another engine reported.
+    Engines built on evtx 0.15 or later (Chainsaw 2.18, Zircolite 4.8, RSigma 0.26) and
+    Hayabusa 4.5.1 or later write a binary EVTX GUID as `{0197231e-…}`; older engines and
+    JSON exports write `0197231E-…` or whatever the export carried. Nodes and parent links
+    are keyed on this string, so two spellings would split one process into two nodes and
+    leave a child without the parent another engine reported.
     """
     v = _clean(val)
     if v is None:

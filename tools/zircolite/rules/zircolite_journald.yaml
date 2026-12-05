@@ -21,9 +21,12 @@
 # `-c` REPLACES the shipped config rather than merging with it. That is intentional and
 # was measured: pairing these aliases with a full copy of upstream's 53 KB config.yaml
 # produced identical detections, so vendoring that copy would only add drift.
+#
+# `useless` follows the shipped default since Zircolite 4.9: `null` only. Listing `""` as
+# well would make empty values absent again, so `Field: ''` and `|exists` stop matching
+# as written, and the engine prints a startup warning naming the rules affected.
 useless:
   - null
-  - ""
 
 alias:
   _EXE: Image # process path — the most-referenced field in the ruleset
