@@ -70,6 +70,73 @@ def test_an_engine_that_prints_its_summary_is_complete(tmp_path, monkeypatch, ad
     assert result.diagnostics.warnings == []
 
 
+# Zircolite 4.10 redrew its summary: the zero-detection row reads "No detections" (4.8 printed
+# "None") and a Status row states the engine's own verdict. Captured from wagga40/zircolite:4.10.2.
+_ZIRCOLITE_4_10 = (
+    "7563 rules loaded\n"
+    "Total events processed: 1\n"
+    "╭────────────────────────────────── Summary ───────────────────────────────────╮\n"
+    "│   Status            Scan {status}                                            │\n"
+    "│ ≡ Events            1                                                        │\n"
+    "│ ◎ Detections        {detections}                                            │\n"
+    "│ ↳ Detections file   /out/result.json                                       │\n"
+    "╰──────────────────────────────────────────────────────────────────────────────╯\n"
+)
+
+
+def _zircolite_run(tmp_path, monkeypatch, stdout, matches):
+    import json
+
+    adapter = ZircoliteAdapter({"rules_path": str(tmp_path)})
+    output = tmp_path / "result.json"
+    output.write_text(json.dumps([{"title": "Alert", "id": "r1", "rule_level": "high", "matches": [{}] * matches}] if matches else []))
+    monkeypatch.setattr(adapter, "_exec", lambda *a, **kw: (0, stdout, ""))
+    return adapter._execute_and_parse(["unused"], output)
+
+
+def test_zircolite_4_10_clean_run_is_complete(tmp_path, monkeypatch):
+    """Every clean Zircolite 4.10 run read as 'unknown': "No detections" matched no pattern."""
+    result = _zircolite_run(tmp_path, monkeypatch, _ZIRCOLITE_4_10.format(status="complete", detections="No detections"), 0)
+    assert result.success
+    assert result.diagnostics.completion == "complete"
+    assert result.diagnostics.processed_events == 1
+    assert result.diagnostics.rules_loaded == 7563
+
+
+def test_zircolite_4_10_partial_scan_keeps_findings_but_is_incomplete(tmp_path, monkeypatch):
+    """The Detections row still counts matches on a partial scan, so it cannot be the evidence."""
+    result = _zircolite_run(tmp_path, monkeypatch, _ZIRCOLITE_4_10.format(status="partial", detections=" 1 HIGH"), 1)
+    assert result.success
+    assert result.diagnostics.completion == "incomplete"
+    assert [f.rule_name for f in result.findings] == ["Alert"]
+
+
+def test_zircolite_4_10_sliced_evtx_still_reports_its_event_count(tmp_path, monkeypatch):
+    """4.10 reads a large EVTX as parallel slices and prints no "Total events processed" line.
+
+    Captured from wagga40/zircolite:4.10.2 on a 61 MB EVTX; the count came back None.
+    """
+    stdout = (
+        "7564 rules loaded\n"
+        "│           Single file, read as 4 slices                                      │\n"
+        "Workers: 4 (1 EVTX file(s) cut into 4 slices of up to 16 MiB)                   \n"
+        "Processed: 1 files │ 49,400 events │ 2.3s │ 21,863 events/s                     \n"
+        "│   Status            Scan complete                                            │\n"
+        "│ ≡ Events            49,400                                                   │\n"
+        "│ ◎ Detections         20 CRIT   13,744 HIGH   33,886 MED   20,269 LOW         │\n"
+    )
+    result = _zircolite_run(tmp_path, monkeypatch, stdout, 1)
+    assert result.diagnostics.completion == "complete"
+    assert result.diagnostics.processed_events == 49400
+
+
+@pytest.mark.parametrize("status", ["interrupted", "failed"])
+def test_zircolite_4_10_unfinished_scan_with_nothing_found_fails(tmp_path, monkeypatch, status):
+    result = _zircolite_run(tmp_path, monkeypatch, _ZIRCOLITE_4_10.format(status=status, detections="No matches reported before the scan ended"), 0)
+    assert not result.success
+    assert result.error.startswith("Incomplete analysis")
+
+
 def test_chainsaw_unloadable_rules_are_counted_not_a_gap(tmp_path, monkeypatch):
     """The shipped Sigma set always has rules Chainsaw cannot load; every Windows job was PARTIAL."""
     adapter = ChainsawAdapter({"rules_path": str(tmp_path)})

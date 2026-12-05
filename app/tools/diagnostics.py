@@ -68,6 +68,11 @@ class CompletionDiagnostics:
             match = re.search(pattern, output, re.I) if pattern else None
             if match:
                 setattr(self, name, int(match[1].replace(",", "")))
+        if tool == "zircolite" and self.processed_events is None and (events := re.search(r"(?m)^\W*Events\s+([\d,]+)\s", output)):
+            # Zircolite 4.10 reads a large EVTX as parallel slices and then prints no "Total
+            # events processed" line. The summary's Events row carries the same count in
+            # either mode, and in older releases too.
+            self.processed_events = int(events[1].replace(",", ""))
         if tool == "chainsaw" and (skipped := re.search(r"\(([\d,]+) not loaded\)", output)):
             # Counted, not a gap in this run: shipped Sigma rules this Chainsaw build
             # cannot load, the same few hundred on every run whatever the input.
@@ -78,4 +83,12 @@ class CompletionDiagnostics:
         # or local paths. Known error prefixes become a fixed public warning.
         if re.search(r"(?im)^\s*(?:\[error\]|\[warning\]|error:|warning:|failed to (?:parse|load|read))", output):
             self.incomplete("The engine reported errors or warnings; coverage may be incomplete.")
+        # Zircolite 4.10+ states its own verdict in a Status row: complete, partial (a ruleset
+        # or rule that could not load or run, an unreadable source), interrupted or failed.
+        # Prefer it to the Detections row, which still counts matches on a partial scan.
+        # Older images print no Status row and fall through to the Detections pattern.
+        if tool == "zircolite" and (status := re.search(r"(?m)^\W*Status\s+Scan (complete|partial|interrupted|failed)\b", output)):
+            if status[1] != "complete":
+                self.incomplete("The engine reported that its scan did not complete.")
+            return status[1] == "complete"
         return bool(summary and re.search(summary, output, re.I))
