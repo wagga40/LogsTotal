@@ -1,18 +1,18 @@
 {
   "repo": "WithSecureOpenSource/chainsaw",
-  "version": "v2.18.0",
+  "version": "v2.18.1",
   "binaries": {
-    "chainsaw-intel-lin": "065324ab79610ad6984a0d4d4989bac5a0979c060dbe944a88dd8611c22ad178",
-    "chainsaw-arm-lin": "e1c27a2e1fe7185876a91716c2d4e4c015a49ecc4ba730a8341b458ab6c0e991",
-    "chainsaw-mac": "9779b56cf90ecec2d5f4ae5da7c1c810849cb6fe33d3dda013072261c8a69b0f"
+    "chainsaw-intel-lin": "74c5f754f3cc34bdf90783d5d0dc3953c6e518e0a628aab6f97a6f02ac803d03",
+    "chainsaw-arm-lin": "562fa356863fbc2281ad272e84b12c4366dc1e9563db7f494024295017ba44b4",
+    "chainsaw-mac": "0705bdd8b43d2d0613048ac8a41281d67cff088aff1d356031ff05c449678a1f"
   },
   "rules": {
     "repo": "SigmaHQ/sigma",
-    "commit": "876eb7b8cfbcce4d690dff8c3439ecdc7dc8175f",
-    "committed_at": "2026-11-25T15:34:00Z",
+    "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648",
+    "committed_at": "2026-12-02T12:58:21Z",
     "trees": {
       "rules": "b531a170f886239d386c3c30b71224b24476232230ab86224a5e422da8cc5ee7",
-      "sigma": "8c0955f6655de1bc8dea12fa3d10a1cd55504a826eb1d675f46b4f79cabd8b2b",
+      "sigma": "89019fec3ce42726f22d8babb2573372b4a9438162a115f22f3c27361345c142",
       "mappings": "be188ff83fdda0b1df6428b32fae8d79716471a464e7513379ac8012604cdb0c"
     }
   }

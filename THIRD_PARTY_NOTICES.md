@@ -18,7 +18,7 @@ Each tool's upstream licence text is committed alongside its binaries in
 
 | Component | Version | Licence | Upstream (corresponding source) |
 |---|---|---|---|
-| **Chainsaw** | 2.18.0 | GPL-3.0-only | <https://github.com/WithSecureOpenSource/chainsaw> |
+| **Chainsaw** | 2.18.1 | GPL-3.0-only | <https://github.com/WithSecureOpenSource/chainsaw> |
 | **Hayabusa** | 4.4.0 | AGPL-3.0-only | <https://github.com/Yamato-Security/hayabusa> |
 | **ChopChopGo** | 1.1.0 | GPL-3.0-only | <https://github.com/M00NLIG7/ChopChopGo> |
 | **RSigma** | 0.28.0 | MIT | <https://github.com/timescale/rsigma/tree/v0.28.0> |
