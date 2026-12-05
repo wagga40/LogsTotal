@@ -31,7 +31,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_DIR="${HOME}/.local/bin"
 PDM_VENV="${HOME}/.ci-pdm"
 
-SHELLCHECK_VERSION="v0.11.0"
+SHELLCHECK_VERSION="v0.12.0"
 # sqlite.org's own encoding: 3540100 is 3.54.1, published under /2026/.
 SQLITE_VERSION="3540100"
 SQLITE_YEAR="2026"
