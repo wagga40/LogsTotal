@@ -263,14 +263,6 @@ async def watched_count(db, user) -> int:
     return await db.scalar(select(func.count(JobWatch.id)).where(JobWatch.user_id == user.id)) or 0
 
 
-async def unacked_count(db, user) -> int:
-    """How many unread job-watch events this user has."""
-    from sqlalchemy import func
-
-    owned = select(JobWatch.id).where(JobWatch.user_id == user.id)
-    return await db.scalar(select(func.count(JobWatchEvent.id)).where(JobWatchEvent.watch_id.in_(owned), JobWatchEvent.acknowledged_at.is_(None))) or 0
-
-
 # ── Outbound delivery ────────────────────────────────────────────────────────
 
 

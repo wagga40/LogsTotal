@@ -34,10 +34,6 @@ MAX_ATTEMPTS = 3
 _RESTARTABLE = (EventStoreStatus.PENDING.value, EventStoreStatus.FAILED.value, EventStoreStatus.EVICTED.value)
 
 
-def store_key(log_file_id: int, log_type: str) -> tuple[int, str, int]:
-    return log_file_id, log_type, BUILDER_VERSION
-
-
 def request_build_sync(db, *, log_file_id: int, log_type: str, job_id: int | None) -> int | None:
     """Make sure a store is built or on its way; return the row id to enqueue, or None.
 

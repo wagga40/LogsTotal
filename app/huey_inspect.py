@@ -152,18 +152,6 @@ def revoke_task(task_id: str) -> bool:
         return False
 
 
-def restore_task(task_id: str) -> bool:
-    """Undo :func:`revoke_task` for *task_id*."""
-    try:
-        from app.workers.huey_app import huey
-
-        huey.restore_by_id(task_id)
-        return True
-    except Exception as exc:
-        _log.warning("Could not restore Huey task %s: %s", task_id, exc)
-        return False
-
-
 def get_scheduled_task_status() -> list[dict]:
     """Last-run and next-run for every periodic task, for the Scheduled panel.
 

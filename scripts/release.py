@@ -43,9 +43,6 @@ CHANGELOG = PROJECT_ROOT / "CHANGELOG.md"
 
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
-#: A version-shaped token, with or without the `v`.
-VERSION_TOKEN = re.compile(r"\bv?\d+\.\d+\.\d+\b")
-
 #: Lines that name a version *on purpose* — "the default changed in 0.9.1" is a fact about
 #: history, not a stale upgrade recipe, and rewriting it every release destroys the
 #: information it carries. Checked BEFORE the marker below, so a historical line is exempt

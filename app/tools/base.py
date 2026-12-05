@@ -6,7 +6,6 @@ import contextlib
 import logging
 import os
 import platform
-import subprocess
 import threading
 import time
 from collections.abc import Iterator
@@ -84,13 +83,6 @@ DEFAULT_TOOL_THREADS = 1
 # Sentinel error string for tools aborted by job cancellation; the worker maps
 # it to TaskStatus.CANCELLED (see app/workers/tasks.py::_persist_tool_result).
 CANCELLED_ERROR = "cancelled"
-
-
-def _kill_process_group(proc: subprocess.Popen) -> None:
-    """SIGKILL the child's whole process group; see app/procutil.py."""
-    from app.procutil import kill_process_group
-
-    kill_process_group(proc)
 
 
 @lru_cache(maxsize=1)
