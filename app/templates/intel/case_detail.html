@@ -131,7 +131,7 @@
            hx-get="/intel/cases/{{ case.id }}/explore-partial{% if explore_qs %}?{{ explore_qs }}{% endif %}"
            hx-trigger="loadExplore from:body once"
            hx-swap="outerHTML">
-        <p class="py-12 text-center text-sm text-gray-500">Loading events…</p>
+        {% include "partials/_explore_loading.html" %}
       </div>
     </div>
     {% endif %}

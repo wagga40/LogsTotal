@@ -386,3 +386,50 @@ async def test_an_unlinked_job_says_it_is_linking_then_offers_the_detections(mem
     await async_db.commit()
     done = await member_client.get(f"/jobs/{job.id}/explore/link-status")
     assert "now linked" in done.text and "Show detections" in done.text and "every 4s" not in done.text
+
+
+async def test_a_building_index_says_where_the_build_is(member_client, async_db, events_env, fake_redis):
+    from app.database import utc_now_naive
+    from app.events.manifest import BUILDER_VERSION
+    from app.models import EventStore
+
+    job, lf = await _job(async_db)
+    row = EventStore(log_file_id=lf.id, log_type="json_evtx", builder_version=BUILDER_VERSION, status="building", attempts=1, truncated=False, started_at=utc_now_naive())
+    async_db.add(row)
+    await async_db.commit()
+    pane = (await member_client.get(f"/jobs/{job.id}/explore-partial")).text
+    assert "Building the event index…" in pane, "before the first note: the start time, not a blank"
+    assert 'hx-trigger="every 5s"' in pane and "lt-busy-bar" in pane and "animate-spin" in pane, "in flight looks in flight"
+    fake_redis.set(f"logstotal:events:build-progress:{row.id}", json.dumps({"stage": "parse", "events": 1234567}))
+    pane = (await member_client.get(f"/jobs/{job.id}/explore-partial")).text
+    assert "Step 2 of 6" in pane and "Reading events: 1,234,567 events so far…" in pane
+    fake_redis.set(f"logstotal:events:build-progress:{row.id}", json.dumps({"stage": "text", "events": 1234567}))
+    pane = (await member_client.get(f"/jobs/{job.id}/explore-partial")).text
+    assert "Building the search index: 1,234,567 events…" in pane and "so far" not in pane, "past reading, the count is the total"
+    row.status = "failed"
+    row.error_message = "boom"
+    await async_db.commit()
+    failed = (await member_client.get(f"/jobs/{job.id}/explore-partial")).text
+    assert "Step" not in failed and "lt-busy-bar" not in failed and "every 5s" not in failed, "a stale note never outlives the build"
+
+
+async def test_searches_light_the_pane_and_nothing_else_does(member_client, async_db, events_env):
+    upload_dir, _ = events_env
+    job = await _indexed(async_db, upload_dir)
+    pane = (await member_client.get(f"/jobs/{job.id}/explore-partial")).text
+    assert 'id="explore-region" class="group/explore' in pane
+    assert pane.count('hx-indicator="#explore-region"') == 1 and 'id="explore-form"' in pane.split('hx-indicator="#explore-region"')[0].rsplit("<form", 1)[1]
+    assert pane.count('hx-indicator:inherited="#explore-region"') == 1, "pager, filter row and busy retry inherit it from #explore-results"
+    assert "Searching…" in pane and "Counting values…" in pane and "Loading the event…" in pane
+
+
+def test_only_searches_name_the_explore_region_as_their_indicator():
+    """A request that names the region lights the search bar and dims the results. The link
+    status polls every 4 s and the field values and drawer show their own spinners: if any of
+    them named the region, the table would dim on its own while nobody searched."""
+    import re
+
+    templates = ROOT / "app" / "templates"
+    indicator = re.compile(r'hx-indicator(?::inherited)?="[^"]*#explore-region')
+    named = {str(p.relative_to(templates)): len(indicator.findall(p.read_text())) for p in templates.rglob("*.html")}
+    assert {k: v for k, v in named.items() if v} == {"partials/_explore.html": 2}, "the search form and #explore-results, nothing else"

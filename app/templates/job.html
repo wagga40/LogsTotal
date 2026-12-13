@@ -228,7 +228,7 @@
            hx-get="/jobs/{{ job.id }}/explore-partial{% if explore_qs %}?{{ explore_qs }}{% endif %}"
            hx-trigger="loadExplore from:body once"
            hx-swap="outerHTML">
-        <p class="text-sm text-gray-500">Loading events…</p>
+        {% include "partials/_explore_loading.html" %}
       </div>
     </div>
     {% endif %}

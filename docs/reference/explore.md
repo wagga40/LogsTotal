@@ -37,7 +37,10 @@ exported**.
    LogsTotal parses every event (EVTX, EVTX-JSON, winlogbeat, EVTX-XML, Sysmon for Linux,
    auditd, journald, syslog), flattens it, types each field from all of its values, and
    writes Parquet files. The subprocess is niced and killed past
-   `EVENTS_BUILD_TIMEOUT_SECONDS` or `EVENTS_BUILD_MAX_RSS_MB`.
+   `EVENTS_BUILD_TIMEOUT_SECONDS` or `EVENTS_BUILD_MAX_RSS_MB`. While it runs, the job's
+   Explore tab shows its step and how many events it has read. The worker relays that
+   through Redis, so it works when the web server is another host. A note the worker
+   stops refreshing expires after 30 s, and the tab then shows only the build's start time.
 3. Once both the index and the job's analysis have finished, a second small task links the
    job's detections to the indexed events (the *overlay*). Windows events link on
    computer, channel and record id. Linux text logs link on the best available hint and

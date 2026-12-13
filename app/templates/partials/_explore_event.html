@@ -1,20 +1,25 @@
 {% from "partials/_copy_button.html" import copy_button %}
 {% from "partials/_severity_macros.html" import sev_pill %}
+{% from "partials/_icons.html" import icon %}
 {#
   One event, in a panel over the right edge: the rules that matched it, its fields grouped by
   where they came from in the record, and its JSON rebuilt from the columns' paths. Esc or
   Close removes it. Every + carries its term in `data-term`, built server-side.
+
+  While j/k fetches the next event over this one, `drawerLoading` (exploreView's) turns a
+  spinner by the heading and dims the body, so the old event is not read as the new one.
 #}
 <div class="fixed inset-y-0 right-0 z-40 w-full max-w-xl bg-gray-950 border-l border-gray-800 shadow-2xl flex flex-col"
      role="dialog" aria-label="Event {{ uid }}">
   <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-800">
-    <h3 class="text-sm font-semibold text-gray-200">Event <span class="font-mono text-gray-400">#{{ uid }}</span></h3>
+    <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-200">Event <span class="font-mono text-gray-400">#{{ uid }}</span>
+      <span x-show="drawerLoading" x-cloak class="text-blue-400">{{ icon('spinner', 'w-3.5 h-3.5 motion-safe:animate-spin') }}</span></h3>
     <div class="flex items-center gap-2">
       {% if not error %}{{ copy_button(target="explore-event-json", title="Copy the event as JSON", label="JSON") }}{% endif %}
       <button type="button" class="lt-btn lt-btn--sm" @click="closeDrawer()">Close</button>
     </div>
   </div>
-  <div class="flex-1 overflow-y-auto p-4 space-y-5">
+  <div class="flex-1 overflow-y-auto p-4 space-y-5 transition-opacity" :class="drawerLoading ? 'opacity-50' : ''">
     {% if error %}
     <p class="text-sm text-red-300">{{ error }}</p>
     {% else %}

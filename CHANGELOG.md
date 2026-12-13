@@ -9,6 +9,22 @@ backup step, migration ordering, and rollback for each deployment path.
 
 ## [Unreleased]
 
+### Changed
+
+- Explore shows its work in progress. The tab opens on an outline of the pane with a
+  spinner instead of a line of grey text. While an event index builds, it shows a spinner,
+  a moving bar and the step the build is on, with a running event count, relayed from the
+  worker. During a search, a bar runs over the results, the previous results and the
+  chart dim, and the Search button reads *Searching…*. Field values and the event panel
+  show their own spinners.
+
+### Fixed
+
+- Explore's chart no longer shows an earlier search's results when two searches overlap
+  and the earlier answer arrives last.
+- An event panel closed with Esc before it finished loading no longer reopens when its
+  answer arrives.
+
 ## [1.6.0] — 2026-12-13
 
 ### Updated

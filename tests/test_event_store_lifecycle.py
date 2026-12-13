@@ -273,3 +273,104 @@ def test_the_sweep_does_nothing_when_switched_off(sync_db, local_events, monkeyp
 
     monkeypatch.setattr(settings, "events_enabled", False)
     assert sweep_sync(sync_db) == ([], "switched off")
+
+
+# ── build progress, relayed for the Explore status card ─────────────────────
+
+
+PROGRESS_KEY = "logstotal:events:build-progress:{}"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ('{"stage": "parse", "events": 1234}', {"stage": "parse", "label": "Reading events", "events": 1234, "step": 2, "steps": 6}),
+        ('{"stage": "load", "events": null}', {"stage": "load", "label": "Reading the upload", "events": None, "step": 1, "steps": 6}),
+        ('{"stage": "publish", "events": 35}', {"stage": "publish", "label": "Saving the index", "events": 35, "step": 6, "steps": 6}),
+        # A count that is not a whole, non-negative number is dropped, the stage kept.
+        ('{"stage": "order", "events": "12"}', {"stage": "order", "label": "Sorting the events by time", "events": None, "step": 4, "steps": 6}),
+        ('{"stage": "order", "events": true}', {"stage": "order", "label": "Sorting the events by time", "events": None, "step": 4, "steps": 6}),
+        ('{"stage": "order", "events": -1}', {"stage": "order", "label": "Sorting the events by time", "events": None, "step": 4, "steps": 6}),
+        # Anything that is not a known stage is no progress at all.
+        ('{"stage": "mystery", "events": 5}', None),
+        ('{"stage": ["parse"]}', None),
+        ('["parse", 5]', None),
+        ("not json", None),
+        (None, None),
+    ],
+)
+def test_a_progress_note_is_read_without_trusting_its_shape(raw, expected):
+    from app.events.store import describe_build_progress
+
+    assert describe_build_progress(raw) == expected
+
+
+def test_a_progress_note_expires_and_is_cleared(fake_redis):
+    from app.events.store import build_progress, clear_build_progress, note_build_progress
+
+    note_build_progress(7, "text", 99)
+    assert build_progress(7)["label"] == "Building the search index"
+    assert 0 < fake_redis.ttl(PROGRESS_KEY.format(7)) <= 30, "a dead worker's note must expire by itself"
+    note_build_progress(7, "nonsense", 1)
+    assert build_progress(7)["stage"] == "text", "an unknown stage never overwrites a good note"
+    clear_build_progress(7)
+    assert build_progress(7) is None
+
+
+def test_the_relay_copies_the_builders_file_and_tolerates_its_absence(tmp_path, fake_redis):
+    import json
+
+    from app.events.store import _relay_build_progress, build_progress
+
+    _relay_build_progress(3, tmp_path)
+    assert build_progress(3) is None, "no file yet (the builder's first 2 s) is not an error"
+    (tmp_path / "progress.json").write_text("{torn")
+    _relay_build_progress(3, tmp_path)
+    assert build_progress(3) is None
+    (tmp_path / "progress.json").write_text(json.dumps({"stage": "parse", "events": 4096, "at": 1.0}))
+    _relay_build_progress(3, tmp_path)
+    assert build_progress(3)["events"] == 4096
+
+
+def test_a_supervised_build_relays_its_progress_and_clears_it_when_done(sync_db, local_events, monkeypatch, fake_redis):
+    import json
+    import os
+    from types import SimpleNamespace
+
+    import app.procutil as procutil
+    from app.events.store import request_build_sync, run_build
+
+    _, lf = local_events
+    sid = request_build_sync(sync_db, log_file_id=lf.id, log_type="auditd", job_id=1)
+    sync_db.commit()
+    seen = []
+
+    def fake_run(cmd, *, timeout, on_tick, cwd):
+        seen.append(fake_redis.get(PROGRESS_KEY.format(sid)))
+        out = Path(cmd[cmd.index("--out") + 1])
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "progress.json").write_text(json.dumps({"stage": "parse", "events": 1234}))
+        assert on_tick(SimpleNamespace(pid=os.getpid())) is None, "the RSS watchdog still decides"
+        seen.append(fake_redis.get(PROGRESS_KEY.format(sid)))
+        return 1, "", "ValueError: boom"
+
+    monkeypatch.setattr(procutil, "run_supervised", fake_run)
+    run_build(sync_db, sid)
+    assert [json.loads(n)["stage"] for n in seen] == ["parse", "parse"]
+    assert json.loads(seen[0])["events"] is None and json.loads(seen[1])["events"] == 1234
+    assert fake_redis.get(PROGRESS_KEY.format(sid)) is None, "a failed build leaves no note behind"
+
+
+def test_a_real_build_notes_each_stage_and_leaves_no_note(sync_db, local_events, monkeypatch, fake_redis):
+    import app.events.store as store_mod
+    from app.events.store import request_build_sync, run_build
+
+    _, lf = local_events
+    sid = request_build_sync(sync_db, log_file_id=lf.id, log_type="auditd", job_id=1)
+    sync_db.commit()
+    noted = []
+    real = store_mod.note_build_progress
+    monkeypatch.setattr(store_mod, "note_build_progress", lambda store_id, stage, events=None: (noted.append((stage, events)), real(store_id, stage, events)))
+    run_build(sync_db, sid)
+    assert noted[:2] == [("load", None), ("parse", None)] and noted[-1] == ("publish", 35), noted
+    assert fake_redis.get(PROGRESS_KEY.format(sid)) is None
