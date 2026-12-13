@@ -1,18 +1,18 @@
 {
   "repo": "Yamato-Security/hayabusa",
-  "version": "v4.5.1",
+  "version": "v4.5.2",
   "binaries": {
-    "hayabusa-intel-lin": "5092d511ee60427b6de705f322718fc605acfd9d052379a4137f94e0cf643553",
-    "hayabusa-arm-lin": "8ba23965789ca7d6b41287e4d2b1f6ef39437a955f79441ab674d99fb897343c",
-    "hayabusa-mac": "0a9bf061960a98087ccd64eeee310dd1ae2c185773ac98c09aafda8a3e6a7ae7"
+    "hayabusa-intel-lin": "02cfe6826c703eb7b8a82a54b6de7299933362bda38c8e99776c5a101da1b396",
+    "hayabusa-arm-lin": "131fbaf83061ad14edaceb99933bca6c44ee34b4224ef9119dd4c6a0758251b4",
+    "hayabusa-mac": "be544e9c3a1b2e84bb9a241970f4283411f37ea3754412b139a87301af52486c"
   },
   "rules": {
     "repo": "Yamato-Security/hayabusa-rules",
-    "commit": "c12b7210cf14c6ad0dd5b437f368e7e22ff53c68",
-    "committed_at": "2026-12-02T21:11:00Z",
+    "commit": "3616c6d2f84de96136e32c019025d62f8c1ff81b",
+    "committed_at": "2026-12-13T11:21:36Z",
     "trees": {
-      "rules": "bfdf7e3dc0913a63e6df0e970ae3ccfeaffdd78d97e2e621d3ab889c00a44751",
-      "config": "14990fa599625ac263fa2180e5e0205cf049ab6cb582df95cb05360851b9a51f"
+      "rules": "58cdd80ce6ce50dc03ef6bb907eb8efccb68a34ad6a773de045c121feac68d98",
+      "config": "aaee9b74a552b11dd2a60caa283050fd9c62c08e71b1f2308b17fa66e5385b02"
     }
   }
 }
