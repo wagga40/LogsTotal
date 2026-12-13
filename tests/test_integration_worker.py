@@ -158,6 +158,14 @@ def test_job_outcome_accounts_for_configuration_failures_and_skips(sync_db, work
     results = sync_db.scalars(select(TaskResult).where(TaskResult.job_id == job_id).order_by(TaskResult.id)).all()
     assert job.status == expected_status
     assert [tr.status for tr in results if not is_post_processing_task(tr.tool_name)] == expected_task_statuses
+    # The job page lists rows in id order, so creation order IS display order: the tools as
+    # the YAML declares them, then the two post steps last (only when a tool could run).
+    from app.constants import POST_TASK_ANALYTICS, POST_TASK_SIMILARITY
+    from app.detection.workflow_runner import parse_workflow_yaml
+
+    tools = [t["tool"] for t in parse_workflow_yaml(tasks_yaml)]
+    names = [tr.tool_name for tr in results]
+    assert names in (tools, [*tools, POST_TASK_ANALYTICS, POST_TASK_SIMILARITY])
 
 
 def test_run_analysis_finalizes_job(sync_db, worker_job, tmp_path, monkeypatch):
