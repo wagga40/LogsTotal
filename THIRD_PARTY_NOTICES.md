@@ -128,7 +128,7 @@ base, so anyone handing a bundle on inherits these terms too.
 | Redis (`redis`) | 8.x | RSALv2, SSPLv1 or AGPL-3.0, at the recipient's choice | <https://github.com/redis/redis> |
 | PostgreSQL (`postgres`) | see `docker-compose.yml` | PostgreSQL Licence | <https://www.postgresql.org/ftp/source/> |
 | Caddy (`caddy`) | 2.x | Apache-2.0 | <https://github.com/caddyserver/caddy> |
-| socat (`alpine/socat`) | 1.8.1.1 | GPL-2.0-only | <http://www.dest-unreach.org/socat/> |
+| socat (`alpine/socat`) | 1.8.1.3 | GPL-2.0-only | <http://www.dest-unreach.org/socat/> |
 | Alpine Linux base | 3.24 | per package (`apk info -L`) | <https://gitlab.alpinelinux.org/alpine/aports> |
 
 They run unmodified, as separate processes reached over the network; none is linked into
