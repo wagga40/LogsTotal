@@ -9,6 +9,8 @@ backup step, migration ordering, and rollback for each deployment path.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-13
+
 ### Changed
 
 - Explore shows its work in progress. The tab opens on an outline of the pane with a
@@ -525,7 +527,8 @@ side, with the context an analyst needs to act on it.
   directory.
 - `./logstotal deploy:env-scaffold` generates the Garage secrets.
 
-[Unreleased]: https://github.com/wagga40/LogsTotal/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/wagga40/LogsTotal/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/wagga40/LogsTotal/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/wagga40/LogsTotal/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/wagga40/LogsTotal/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/wagga40/LogsTotal/compare/v1.4.1...v1.4.2
