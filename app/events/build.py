@@ -70,6 +70,8 @@ FIXED_COLUMNS = {
 
 
 def _progress(out: Path, **values) -> None:
+    """Where the build is. The supervising worker relays it to Redis for the Explore pane
+    (`store._relay_build_progress`); a stage it does not know is shown as no progress."""
     tmp = out / "progress.json.tmp"
     tmp.write_text(json.dumps({**values, "at": time.time()}))
     os.replace(tmp, out / "progress.json")
@@ -183,6 +185,7 @@ def write_parquet(args, census: Census, names: dict, parts: list[Path], text_pat
         width = len(spec)
         row_group = max(2048, min(20000, 1000 * (4_000_000 // (1000 * width))))
         events = out / "events.parquet"
+        _progress(out, stage="write", events=census.events)
         if parts:
             # Every interpolated piece is server-built: paths via _lit, names via _ident, types
             # from the census's fixed set, sizes are ints. No value from the log enters SQL.

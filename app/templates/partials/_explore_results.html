@@ -1,5 +1,6 @@
 {% from "partials/_pager.html" import pager %}
 {% from "partials/_severity_macros.html" import sev_dot %}
+{% from "partials/_icons.html" import icon %}
 {#
   The results: counts, export links, the table with its sort headers and filter row, and the
   pager (outside the scroll box, so "Next" is always reachable). Swapped into
@@ -13,9 +14,9 @@
 {%- if value is none -%}{%- elif value is number -%}{{ value }}{%- elif value.isoformat is defined -%}{{ value.isoformat(sep=' ') }}{%- else -%}{{ value }}{%- endif -%}
 {%- endmacro %}
 {% if busy %}
-<div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-sm text-gray-400"
+<div class="flex items-center gap-2 bg-gray-900 border border-gray-800 rounded-xl p-6 text-sm text-gray-400" role="status"
      hx-get="{{ base_url }}/results" hx-include="#explore-form" hx-trigger="load delay:2s" hx-target="#explore-results" hx-swap="innerHTML">
-  Busy with other searches; retrying…
+  {{ icon('spinner', 'w-4 h-4 text-blue-400 motion-safe:animate-spin') }} Busy with other searches; retrying…
 </div>
 {% elif error %}
 <div class="bg-gray-900 border border-red-900/60 rounded-xl p-4 text-sm text-red-300" role="alert">{{ error }}</div>

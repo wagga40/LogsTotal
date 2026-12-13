@@ -23,6 +23,7 @@ from app.config import settings
 from app.database import utc_now_naive
 from app.events.manifest import BUILDER_VERSION, ManifestError, validate_manifest
 from app.json_utils import dumps as json_dumps
+from app.json_utils import loads as json_loads
 from app.models import EventStore, EventStoreStatus, LogFile
 
 logger = logging.getLogger(__name__)
@@ -141,6 +142,109 @@ def _rss_watchdog(limit_bytes: int):
     return check
 
 
+# ── build progress ──────────────────────────────────────────────────────────
+#
+# The builder writes `progress.json` into its staging directory every 2 s: a stage and, while
+# it reads the log, how many events so far. That directory is on the worker's disk and the web
+# tier may be another host, so the supervising worker copies the file into Redis on every tick
+# of `run_supervised`, and the Explore status pane reads it from there. A note lives
+# `_BUILD_PROGRESS_TTL` seconds unless refreshed: a dead worker's note expires by itself, and
+# the pane falls back to "started N minutes ago".
+
+_BUILD_PROGRESS_KEY = "logstotal:events:build-progress:{}"
+_BUILD_PROGRESS_TTL = 30
+#: What a build is doing at each stage, in the order it goes through them.
+BUILD_STAGES = {
+    "load": "Reading the upload",
+    "parse": "Reading events",
+    "write": "Writing the event table",
+    "order": "Sorting the events by time",
+    "text": "Building the search index",
+    "publish": "Saving the index",
+}
+
+
+def note_build_progress(store_id: int, stage: str, events: int | None = None) -> None:
+    """Record where a build is. Never raises: the progress note is a courtesy, the build is not."""
+    if stage not in BUILD_STAGES:
+        return
+    try:
+        from app.redis_client import get_redis
+
+        get_redis().set(_BUILD_PROGRESS_KEY.format(int(store_id)), json_dumps({"stage": stage, "events": events}), ex=_BUILD_PROGRESS_TTL)
+    except Exception:
+        pass
+
+
+def clear_build_progress(store_id: int) -> None:
+    try:
+        from app.redis_client import get_redis
+
+        get_redis().delete(_BUILD_PROGRESS_KEY.format(int(store_id)))
+    except Exception:
+        pass
+
+
+def describe_build_progress(raw) -> dict | None:
+    """`{stage, label, events, step, steps}` from a relayed note, or None for a missing or
+    malformed one. `step` counts from 1 in `BUILD_STAGES` order.
+
+    Pure. The note crossed a process boundary and Redis, so nothing about its shape is taken
+    on trust: an unknown stage is no progress at all, and a count that is not a whole number
+    is dropped rather than shown.
+    """
+    if raw is None:
+        return None
+    try:
+        data = json_loads(raw)
+    except (TypeError, ValueError):
+        return None
+    stage = data.get("stage") if isinstance(data, dict) else None
+    if not isinstance(stage, str) or stage not in BUILD_STAGES:
+        return None
+    events = data.get("events")
+    if isinstance(events, bool) or not isinstance(events, int) or events < 0:
+        events = None
+    return {"stage": stage, "label": BUILD_STAGES[stage], "events": events, "step": list(BUILD_STAGES).index(stage) + 1, "steps": len(BUILD_STAGES)}
+
+
+def build_progress(store_id: int) -> dict | None:
+    """Where the build of this store is, as `describe_build_progress` reads it."""
+    try:
+        from app.redis_client import get_redis
+
+        raw = get_redis().get(_BUILD_PROGRESS_KEY.format(int(store_id)))
+    except Exception:
+        return None
+    return describe_build_progress(raw)
+
+
+def _relay_build_progress(store_id: int, staging: Path) -> None:
+    """Copy the builder's latest progress file into Redis. Absent (the first 2 s) is not an error.
+
+    Run on every tick, even when the file has not changed: the DuckDB stages write it once
+    and then run for minutes, and the note must outlive its TTL for as long as they do.
+    """
+    try:
+        data = json_loads((staging / "progress.json").read_bytes())
+    except (OSError, ValueError):
+        return
+    if isinstance(data, dict):
+        events = data.get("events")
+        note_build_progress(store_id, str(data.get("stage")), events if isinstance(events, int) else None)
+
+
+def _build_ticker(store_id: int, staging: Path, limit_bytes: int):
+    """`run_supervised`'s tick for a build: relay its progress, then return the watchdog's verdict."""
+    watchdog = _rss_watchdog(limit_bytes)
+
+    def tick(proc) -> str | None:
+        _relay_build_progress(store_id, staging)
+        return watchdog(proc)
+
+    return tick
+
+
 def _fail(db, store_id: int, message: str) -> None:
     db.execute(
         update(EventStore)
@@ -173,6 +277,7 @@ def run_build(db, store_id: int) -> str:
     source = None
     gen = f"{row.log_type}-b{BUILDER_VERSION}-{uuid.uuid4().hex[:8]}"
     try:
+        note_build_progress(store_id, "load")
         source = st.load_sync(log_file.stored_filename)
         cmd = [
             sys.executable,
@@ -199,12 +304,15 @@ def run_build(db, store_id: int) -> str:
             "--text-index",
             "1" if settings.events_text_index else "0",
         ]
-        rc, _out, err = run_supervised(cmd, timeout=settings.events_build_timeout_seconds, on_tick=_rss_watchdog(settings.events_build_max_rss_mb * (1 << 20)), cwd=PROJECT_ROOT)
+        note_build_progress(store_id, "parse")
+        ticker = _build_ticker(store_id, staging, settings.events_build_max_rss_mb * (1 << 20))
+        rc, _out, err = run_supervised(cmd, timeout=settings.events_build_timeout_seconds, on_tick=ticker, cwd=PROJECT_ROOT)
         if rc != 0:
             tail = (err or "").strip().splitlines()[-1:] or [f"exit code {rc}"]
             _fail(db, store_id, f"store build failed: {tail[0]}")
             return "build failed"
         manifest = validate_manifest(staging)
+        note_build_progress(store_id, "publish", manifest["totals"]["events"])
         # Recorded before publishing: a storage purge running while S3 uploads the files must
         # see them as this row's, not as an orphan to delete.
         db.execute(update(EventStore).where(EventStore.id == store_id, EventStore.status == EventStoreStatus.BUILDING.value).values(gen=gen))
@@ -241,6 +349,7 @@ def run_build(db, store_id: int) -> str:
         _fail(db, store_id, f"store build failed: {exc}")
         return "error"
     finally:
+        clear_build_progress(store_id)
         if source is not None:
             st.release_sync(source)
         shutil.rmtree(staging, ignore_errors=True)

@@ -677,6 +677,28 @@
      * allows, keeping the box's header and the pager under it on screen, never less than --lg. */
     .lt-scroll--xl { max-height: max(34rem, calc(100vh - 12rem)); }
 
+    /* ── Work in flight (.lt-busy-bar) ─────────────────────────────────────────
+     * An indeterminate progress bar: a thin track with a segment sliding across it, for
+     * work that is running but cannot say how far along it is (an Explore search, an event
+     * index build). Always beside text that names the work: the bar is aria-hidden at every
+     * call site, so it says nothing to a screen reader. It sets its own `position`, so a
+     * call site that needs it pinned wraps it in an `absolute` box rather than adding
+     * `absolute` here, which this rule would win against. Under reduced motion it holds
+     * still at full width. */
+    .lt-busy-bar {
+      position: relative; height: 2px; overflow: hidden; border-radius: 9999px;
+      background-color: color-mix(in srgb, var(--lt-accent) 20%, transparent);
+    }
+    .lt-busy-bar::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+      border-radius: inherit; background-color: var(--lt-accent);
+      animation: lt-busy-slide 1.1s ease-in-out infinite;
+    }
+    @keyframes lt-busy-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-busy-bar::before { animation: none; width: 100%; opacity: .6; }
+    }
+
     /* ── Analyst prose (.lt-prose) ─────────────────────────────────────────────
      * Rendered Markdown for notes and comment threads. This exists because Tailwind's
      * preflight resets `ul` to no bullets, `h1`-`h6` to body size and `blockquote` to

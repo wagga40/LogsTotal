@@ -93,6 +93,9 @@
     return {
       selected: null,
       drawerOpen: false,
+      // True while the drawer's request is in flight; set by #explore-drawer's htmx event
+      // listeners in _explore.html, read by the placeholder panel and the real one's header.
+      drawerLoading: false,
 
       init() {
         if (cfg.ev !== null && cfg.ev !== undefined) this.open(cfg.ev);
@@ -171,7 +174,9 @@
         this.selected = Number(uid);
         this.drawerOpen = true;
         setUrlParam('ev', uid);
-        window.htmx.ajax('GET', `${cfg.base}/event?uid=${encodeURIComponent(uid)}`, { target: '#explore-drawer', swap: 'innerHTML' });
+        // The drawer is the request's source, so its events fire there (see _explore.html):
+        // with no source htmx uses document.body, where the pane cannot tell them apart.
+        window.htmx.ajax('GET', `${cfg.base}/event?uid=${encodeURIComponent(uid)}`, { source: '#explore-drawer', target: '#explore-drawer', swap: 'innerHTML' });
       },
 
       closeDrawer() {
@@ -224,9 +229,15 @@
     return {
       colors: cfg.colors,
       label: 'Loading…',
+      // True from a load's request until its answer is drawn, busy retries included: the
+      // chart dims and a spinner sits by its label meanwhile.
+      loading: true,
       zoomed: false,
       data: null,
       drag: null,
+      // Each load's number. Only the latest may draw, retry or clear `loading`: a slow answer
+      // to an earlier search must not replace the chart of a later one.
+      seq: 0,
 
       init() {
         const form = exploreForm();
@@ -252,18 +263,26 @@
       },
 
       async load(qs) {
+        const seq = ++this.seq;
+        this.loading = true;
         const width = Math.max(100, Math.round(this.$refs.canvas.clientWidth || 800));
         const sep = qs ? '&' : '';
+        let data;
         try {
           const res = await fetch(`${cfg.url}?${qs}${sep}width=${width}`, { credentials: 'same-origin' });
-          this.data = await res.json();
+          data = await res.json();
         } catch (_err) {
-          this.data = { error: 'The chart could not be loaded.' };
+          data = { error: 'The chart could not be loaded.' };
         }
-        if (this.data.busy) {
-          setTimeout(() => this.load(qs), 2000);
+        if (seq !== this.seq) return;
+        if (data.busy) {
+          setTimeout(() => {
+            if (seq === this.seq) this.load(qs);
+          }, 2000);
           return;
         }
+        this.data = data;
+        this.loading = false;
         this.label = this.data.error
           ? this.data.error
           : this.data.origin

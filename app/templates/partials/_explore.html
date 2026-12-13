@@ -1,4 +1,5 @@
 {% from "partials/_help_popover.html" import help_popover %}
+{% from "partials/_icons.html" import icon %}
 {#
   The Explore pane: search box, histogram, fields, results table, event drawer.
 
@@ -14,12 +15,21 @@
   snapshot of the page and refetches on Back and Forward (htmx 2 needed `hx-history="false"`
   here, or every HX-Replace-Url left the page's events in localStorage and overflowed its
   quota on a busy job).
+
+  Work in flight is always visible. Every search names this region as its `hx-indicator`
+  (the form directly, everything inside `#explore-results` through `:inherited`), so htmx
+  puts `htmx-request` on it for as long as any search runs, reference-counted. The region is
+  the named group `group/explore`, and the `group-[.htmx-request]/explore:` utilities read
+  that one class: the bar over the results, the results and the chart dimming (after 150 ms,
+  so a fast search does not flicker), and the Search button's label. Nothing else may name
+  the region as its indicator: a field's values, the drawer and the link-status poll show
+  their own, or a background poll would dim the table every few seconds.
 #}
-<div id="explore-region" class="space-y-4"
+<div id="explore-region" class="group/explore space-y-4"
      x-data='exploreView({{ {"base": base_url, "ev": state.ev, "columns": columns} | tojson }})'
      @keydown.window="onKey($event)">
   <form id="explore-form" class="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-2"
-        hx-get="{{ base_url }}/results" hx-target="#explore-results" hx-swap="innerHTML">
+        hx-get="{{ base_url }}/results" hx-target="#explore-results" hx-swap="innerHTML" hx-indicator="#explore-region">
     <div class="flex flex-wrap items-center gap-2">
       <input id="explore-q" name="q" type="search" value="{{ state.q }}" autocomplete="off" spellcheck="false"
              class="lt-field lt-field--lg flex-1 min-w-[16rem] font-mono"
@@ -31,7 +41,10 @@
         <input type="checkbox" class="lt-check" name="det" value="1" {% if state.det and linked %}checked{% endif %} {% if not linked %}disabled{% endif %}
                @change="submit()"> Detections only
       </label>
-      <button type="submit" class="lt-btn lt-btn--primary">Search</button>
+      <button type="submit" class="lt-btn lt-btn--primary min-w-[7.25rem]">
+        <span class="group-[.htmx-request]/explore:hidden">Search</span>
+        <span class="hidden group-[.htmx-request]/explore:inline-flex items-center gap-1.5">{{ icon('spinner', 'w-3.5 h-3.5 motion-safe:animate-spin') }}Searching…</span>
+      </button>
     </div>
     <input type="hidden" name="cols" value="{{ state.cols | join(',') }}" x-ref="cols">
     <input type="hidden" name="sort" value="{{ state.sort or '' }}" x-ref="sort">
@@ -60,10 +73,14 @@
 
   <div class="bg-gray-900 border border-gray-800 rounded-xl p-4"
        x-data='exploreHistogram({{ {"url": base_url ~ "/histogram.json", "qs": state.qs(page=1, ev=None), "colors": colors} | tojson }})'>
-    <canvas x-ref="canvas" class="block w-full h-36 cursor-crosshair select-none" role="img"
+    <canvas x-ref="canvas" class="block w-full h-36 cursor-crosshair select-none transition-opacity group-[.htmx-request]/explore:opacity-40 group-[.htmx-request]/explore:delay-150"
+            :class="loading ? 'opacity-40' : ''" role="img"
             aria-label="Events over time; drag across the chart to zoom into a time range"></canvas>
     <div class="flex items-center justify-between mt-1 text-[11px] text-gray-500">
-      <span x-text="label">Loading…</span>
+      <span class="flex items-center gap-1.5">
+        <span x-show="loading" x-cloak class="text-blue-400">{{ icon('spinner', 'w-3 h-3 motion-safe:animate-spin') }}</span>
+        <span x-text="label">Loading…</span>
+      </span>
       <span class="flex items-center gap-3">
         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-xs" :style="`background:${colors.events}`"></span> events</span>
         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-xs" :style="`background:${colors.detected}`"></span> detected</span>
@@ -81,7 +98,7 @@
       <div class="lt-scroll lt-scroll--xl">
         <ul class="py-1">
           {% for f in fields %}
-          <li data-field-name="{{ f.name | lower }}" x-data="{ open: false }"
+          <li data-field-name="{{ f.name | lower }}" x-data="{ open: false, loading: false }"
               x-show="!filter || $el.dataset.fieldName.includes(filter.toLowerCase())">
             <div class="flex items-center gap-2 px-2 py-1 hover:bg-gray-800/60">
               <input type="checkbox" class="lt-check" title="Show as a column" data-column="{{ f.name }}"
@@ -89,10 +106,14 @@
               <button type="button" class="flex-1 min-w-0 text-left truncate text-xs font-mono text-gray-300 hover:text-white"
                       title="{{ f.path }}: top values among the matches"
                       hx-get="{{ base_url }}/field?f={{ f.name | urlencode }}" hx-include="#explore-form"
-                      hx-target="next .explore-facet" hx-swap="innerHTML" @click="open = true">{{ f.name }}</button>
+                      hx-target="next .explore-facet" hx-swap="innerHTML" @click="open = true"
+                      @htmx:before:request="loading = true" @htmx:finally:request="loading = false">{{ f.name }}</button>
               <span class="text-[10px] text-gray-500 tabular-nums" title="Share of events that have this field">{{ f.coverage }}%</span>
             </div>
-            <div class="explore-facet" x-show="open" x-cloak></div>
+            <template x-if="loading">
+              <p class="flex items-center gap-1.5 px-3 py-1 text-[11px] text-gray-500" role="status">{{ icon('spinner', 'w-3 h-3 motion-safe:animate-spin') }} Counting values…</p>
+            </template>
+            <div class="explore-facet" x-show="open && !loading" x-cloak></div>
           </li>
           {% endfor %}
           {% if field_count > fields | length %}
@@ -102,10 +123,33 @@
       </div>
     </aside>
 
-    <section id="explore-results" class="min-w-0">
-      {% include "partials/_explore_results.html" %}
-    </section>
+    <div class="relative min-w-0">
+      <div class="hidden group-[.htmx-request]/explore:block absolute inset-x-3 top-0 z-10" aria-hidden="true"><div class="lt-busy-bar"></div></div>
+      <section id="explore-results" class="min-w-0 transition-opacity group-[.htmx-request]/explore:opacity-50 group-[.htmx-request]/explore:delay-150"
+               hx-indicator:inherited="#explore-region">
+        {% include "partials/_explore_results.html" %}
+      </section>
+    </div>
   </div>
 
-  <div id="explore-drawer"></div>
+  {#
+    The event drawer. `open()` requests it with this element as the source, so the request's
+    events land here: `drawerLoading` drives the placeholder panel below (under the real one,
+    z-30 to its z-40, so it only shows while there is no panel yet) and the spinner in the
+    real panel's header when j/k moves to another event. A reply that arrives after Esc or
+    Close is dropped rather than reopening the drawer.
+  #}
+  <div id="explore-drawer"
+       @htmx:before:request="if ($event.target === $el) drawerLoading = true"
+       @htmx:finally:request="if ($event.target === $el) drawerLoading = false"
+       @htmx:before:swap="if ($event.target === $el && !drawerOpen) $event.preventDefault()"></div>
+  <div x-show="drawerLoading && drawerOpen" x-cloak
+       class="fixed inset-y-0 right-0 z-30 w-full max-w-xl bg-gray-950 border-l border-gray-800 shadow-2xl flex flex-col"
+       role="status" aria-label="Loading the event">
+    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-800">
+      <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-200">{{ icon('spinner', 'w-4 h-4 text-blue-400 motion-safe:animate-spin') }} Loading the event…</h3>
+      <button type="button" class="lt-btn lt-btn--sm" @click="closeDrawer()">Close</button>
+    </div>
+    <div class="lt-busy-bar" aria-hidden="true"></div>
+  </div>
 </div>

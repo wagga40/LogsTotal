@@ -47,7 +47,7 @@ from app.events import cache, detail
 from app.events.engine import EngineBusy, EngineError, EngineTimeout, StorePart, StoreView, UnionView, get_engine
 from app.events.query import LEVELS, QueryError, Rule, Schema, column_filter_to_terms, combine, compile_query
 from app.events.state import PER_PAGE, ExploreState, column_label, default_columns
-from app.events.store import link_failure, request_build_async, store_for_job_async
+from app.events.store import build_progress, link_failure, request_build_async, store_for_job_async
 from app.models import AnalysisJob, CaseJobLink, EventStoreStatus, Finding, InvestigationCase, LogFile, TaskResult, User, can_explore_job, visible_job_filter
 from app.site_settings import get_site_settings
 from app.templates_config import templates
@@ -679,6 +679,9 @@ def _job_status(request: Request, job, row, user, site) -> HTMLResponse:
         {
             "phase": phase,
             "row": row,
+            # Relayed by the worker from the builder (store._relay_build_progress); None
+            # until the first note, and after a worker dies without clearing its own.
+            "progress": build_progress(row.id) if phase == EventStoreStatus.BUILDING.value else None,
             "user": user,
             "site_settings": site,
             "pane_url": f"/jobs/{job.id}/explore-partial",

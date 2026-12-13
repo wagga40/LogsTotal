@@ -100,3 +100,62 @@ describe('page shortcuts stand down', () => {
   });
   it('leaves an open dialog alone', () => assert.equal(standsDown(key(), doc(true)), true));
 });
+
+// The chart reloads after every search, and searches overlap. Only the latest load may draw,
+// retry or stop the spinner: a slow answer to an earlier search used to replace the chart of
+// a later one, and would now also clear the "loading" state while the later one still ran.
+describe('the chart while it loads', () => {
+  function histogram() {
+    const pending = [];
+    const timers = [];
+    const fetchStub = (url) => new Promise((resolve) => pending.push({ url, answer: (body) => resolve({ json: async () => body }) }));
+    const win = {};
+    win.window = win;
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'fetch', 'setTimeout', readFileSync(join(STATIC, 'explore.js'), 'utf8'))(win, fetchStub, (fn) => timers.push(fn));
+    const h = win.exploreHistogram({ url: '/h', qs: '', colors: {} });
+    // clientHeight 0: draw() returns before touching a 2D context Node does not have.
+    h.$refs = { canvas: { clientWidth: 800, clientHeight: 0 } };
+    return { h, pending, timers };
+  }
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const chart = (origin) => ({ origin, end: origin, bucket_seconds: 60, counts: [1], detected: [0] });
+
+  it('is loading from the request until its answer is drawn', async () => {
+    const { h, pending } = histogram();
+    const run = h.load('q=a');
+    assert.equal(h.loading, true);
+    pending[0].answer(chart('2026-01-01T00:00:00'));
+    await run;
+    assert.equal(h.loading, false);
+    assert.match(h.label, /^2026-01-01 00:00:00 to/);
+  });
+
+  it('keeps the latest answer when an earlier one arrives last', async () => {
+    const { h, pending } = histogram();
+    const first = h.load('q=a');
+    const second = h.load('q=b');
+    pending[1].answer(chart('2026-02-02T00:00:00'));
+    await second;
+    assert.equal(h.loading, false);
+    pending[0].answer(chart('2026-01-01T00:00:00'));
+    await first;
+    assert.equal(h.data.origin, '2026-02-02T00:00:00', 'the earlier search must not replace the later chart');
+  });
+
+  it('stays loading through a busy retry, and a newer load cancels the retry', async () => {
+    const { h, pending, timers } = histogram();
+    const busy = h.load('q=a');
+    pending[0].answer({ busy: true });
+    await busy;
+    assert.equal(h.loading, true, 'busy is still in flight');
+    assert.equal(timers.length, 1);
+    const later = h.load('q=b');
+    timers[0]();
+    await settle();
+    assert.equal(pending.length, 2, 'the stale retry asked for nothing');
+    pending[1].answer(chart('2026-03-03T00:00:00'));
+    await later;
+    assert.equal(h.loading, false);
+  });
+});

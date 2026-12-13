@@ -8,6 +8,7 @@
   hx-target is #explore-results, and an inherited target swapped the "linked" notice in
   place of the whole results table.
 #}
+{% from "partials/_icons.html" import icon %}
 {% if linked %}
 <p id="explore-link-status" class="text-xs text-green-300">
   This job's detections are now linked to its events.
@@ -16,8 +17,8 @@
 {% elif link_failure %}
 <p id="explore-link-status" class="text-xs text-amber-300">{{ link_failure }} Detection terms (det:, level:, rule:) and "Detections only" are unavailable for it.</p>
 {% else %}
-<p id="explore-link-status" class="text-xs text-gray-400"
+<p id="explore-link-status" class="flex items-start gap-1.5 text-xs text-gray-400"
    hx-get="{{ link_status_url }}" hx-trigger="every 4s" hx-target="this" hx-swap="outerHTML">
-  Linking this job's detections to its events… Detection terms (det:, level:, rule:) and "Detections only" work once that is done; this updates by itself.
+  {{ icon('spinner', 'w-3 h-3 mt-0.5 text-blue-400 motion-safe:animate-spin') }}<span>Linking this job's detections to its events… Detection terms (det:, level:, rule:) and "Detections only" work once that is done; this updates by itself.</span>
 </p>
 {% endif %}

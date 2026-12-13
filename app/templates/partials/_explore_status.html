@@ -1,3 +1,4 @@
+{% from "partials/_icons.html" import icon %}
 {#
   The Explore pane before its index is ready: none yet, queued, building, failed, evicted, or
   (on S3) being fetched to this server. On a case, `case-none`: none of its jobs is indexed.
@@ -5,19 +6,39 @@
   While work is in flight the region polls `explore-partial` every 5s with an outerHTML swap
   of itself. The ready pane carries no trigger, so the first poll that finds the index ready
   replaces this region with the explorer and the polling stops by itself.
+
+  In flight, the card shows it is working: a spinner by the heading, a sliding bar, and, while
+  building, the stage the builder is at with its event count (`progress`, relayed from the
+  worker by `store.build_progress`). A count, not a percentage: the builder reads a log of
+  unknown length, so a percentage would have to be made up. With no note yet (the first
+  seconds) or a stale one (its worker died), the card falls back to the start time.
 #}
+{% set in_flight = phase in ('pending', 'building', 'preparing') %}
 <div id="explore-region"
      class="bg-gray-900 border border-gray-800 rounded-xl p-6"
-     {% if phase in ('pending', 'building', 'preparing') %}hx-get="{{ pane_url }}" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
-  <h3 class="text-sm font-semibold text-gray-200 mb-2">Explore every event</h3>
+     {% if in_flight %}hx-get="{{ pane_url }}" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+  <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-200 mb-2">
+    {% if in_flight %}{{ icon('spinner', 'w-4 h-4 text-blue-400 motion-safe:animate-spin') }}{% endif %}
+    Explore every event
+  </h3>
   {% if phase == 'none' %}
   <p class="text-sm text-gray-400">This upload has no event index yet. The index holds every event of the log, not only the ones a rule matched, so you can search, chart and export all of them.</p>
   {% elif phase == 'pending' %}
-  <p class="text-sm text-gray-400">Queued: the event index will be built shortly.</p>
+  <p class="text-sm text-gray-300" role="status">Queued: waiting for a worker to build the event index.</p>
+  <p class="text-xs text-gray-500 mt-1">This page updates by itself.</p>
   {% elif phase == 'building' %}
-  <p class="text-sm text-gray-400">Building the event index{% if row and row.started_at %}, started {{ row.started_at | time_ago }}{% endif %}. This page updates by itself.</p>
+  <p class="text-sm text-gray-300" role="status">
+    {%- if progress -%}
+    <span class="text-gray-500">Step {{ progress.step }} of {{ progress.steps }} ·</span>
+    {{ progress.label }}{% if progress.events is not none %}: {{ '{:,}'.format(progress.events) }} event{{ '' if progress.events == 1 else 's' }}{% if progress.stage == 'parse' %} so far{% endif %}{% endif %}…
+    {%- else -%}
+    Building the event index…
+    {%- endif -%}
+  </p>
+  <p class="text-xs text-gray-500 mt-1">{% if row and row.started_at %}Started {{ row.started_at | time_ago }}. {% endif %}This page updates by itself.</p>
   {% elif phase == 'preparing' %}
-  <p class="text-sm text-gray-400">Fetching the event index from storage. This page updates by itself.</p>
+  <p class="text-sm text-gray-300" role="status">Fetching the event index from storage…</p>
+  <p class="text-xs text-gray-500 mt-1">This page updates by itself.</p>
   {% elif phase == 'failed' %}
   <p class="text-sm text-red-300">The event index could not be built{% if row and row.error_message %}: {{ row.error_message }}{% else %}.{% endif %}</p>
   {% elif phase == 'case-none' %}
@@ -27,10 +48,16 @@
   {% else %}
   <p class="text-sm text-gray-400">The event index is not available.</p>
   {% endif %}
+  {% if in_flight %}
+  <div class="lt-busy-bar mt-4" aria-hidden="true"></div>
+  {% endif %}
   {% if can_build %}
   <div class="mt-4">
-    <button type="button" class="lt-btn lt-btn--primary lt-btn--sm"
-            hx-post="{{ build_url }}" hx-target="#explore-region" hx-swap="outerHTML">
+    {# htmx puts `htmx-request` on the button for the life of its request; the spinner is
+       `hidden` until then, so it takes no room in an idle button. #}
+    <button type="button" class="group lt-btn lt-btn--primary lt-btn--sm"
+            hx-post="{{ build_url }}" hx-target="#explore-region" hx-swap="outerHTML" hx-disable="this">
+      <span class="hidden group-[.htmx-request]:inline-flex">{{ icon('spinner', 'w-3.5 h-3.5 motion-safe:animate-spin') }}</span>
       {{ 'Try again' if phase == 'failed' else 'Build event index' }}
     </button>
   </div>
