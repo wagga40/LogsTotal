@@ -397,7 +397,10 @@ tasks:
         trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true' EXIT
         # pgtest is the container's superuser: a fresh password each run, and loopback only —
         # a bare -p publishes on every interface, past ufw.
-        PGPW="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+        # `head -c`, not `od -N16`: go-task's built-in od (TASK_COREUTILS=turtle, planned as
+        # the default everywhere) reads its input to the end before -N applies, and
+        # /dev/urandom has no end.
+        PGPW="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
         POSTGRES_PASSWORD="$PGPW" docker run -d --rm --name "$NAME" -e POSTGRES_PASSWORD -e POSTGRES_USER=pgtest -e POSTGRES_DB=pgtest -p "127.0.0.1:${PORT}:5432" postgres:19-alpine >/dev/null
         echo -n "Waiting for PostgreSQL on :${PORT}"
         for _ in $(seq 1 40); do
