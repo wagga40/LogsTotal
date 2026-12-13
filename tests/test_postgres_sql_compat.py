@@ -187,6 +187,58 @@ async def test_severity_rank_orders_correctly_on_real_rows(pg_engine):
     assert ordered == ["critical", "high", "medium", "low", "informational"]
 
 
+async def test_the_job_page_lists_tasks_in_workflow_order_after_they_finish(pg_engine):
+    """Without an ORDER BY, PostgreSQL returns rows in physical order, and every UPDATE writes
+    a new row version somewhere else. So the job page listed the tools in the order they
+    *finished*, which with parallel execution changes from run to run and from one 3 s poll
+    to the next. SQLite reads them through `ix_taskresult_job_id` in rowid order and cannot
+    show this.
+
+    The seq scan is forced because it is the plan the server chooses for a small table once
+    it has statistics (measured on postgres:19); on a large one a non-HOT update moves a row
+    the same way, only less predictably.
+    """
+    from sqlalchemy import update
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.constants import POST_TASK_ANALYTICS, POST_TASK_SIMILARITY
+    from app.models import AnalysisJob, LogFile, TaskResult, TaskStatus, WorkflowDef
+    from app.routers.jobs import _load_job_full
+
+    workflow_order = ["hayabusa", "chainsaw", "zircolite", "rsigma"]
+    expected = [*workflow_order, POST_TASK_ANALYTICS, POST_TASK_SIMILARITY]
+    maker = async_sessionmaker(pg_engine, expire_on_commit=False)
+    async with maker() as s:
+        wf = WorkflowDef(name="wf-task-order", log_types="[]", tasks_yaml="tasks: []")
+        lf = LogFile(original_filename="o.evtx", stored_filename="o.evtx", sha256="d" * 64, size_bytes=1)
+        s.add_all([wf, lf])
+        await s.flush()
+        job = AnalysisJob(file_id=lf.id, workflow_id=wf.id)
+        s.add(job)
+        await s.flush()
+        # run_analysis Step 1: a row per tool in workflow order, then the two post steps.
+        for name in expected:
+            status = TaskStatus.RUNNING if name in workflow_order else TaskStatus.PENDING
+            s.add(TaskResult(job_id=job.id, tool_name=name, status=status))
+            await s.flush()
+        await s.commit()
+        job_id = job.id
+
+    # The tools finish in an order unrelated to the workflow's, then the post steps run.
+    async with maker() as s:
+        for name in ("zircolite", "hayabusa", "rsigma", "chainsaw", POST_TASK_ANALYTICS, POST_TASK_SIMILARITY):
+            await s.execute(update(TaskResult).where(TaskResult.job_id == job_id, TaskResult.tool_name == name).values(status=TaskStatus.COMPLETED))
+            await s.commit()
+
+    async with maker() as s:
+        await s.execute(text("SET LOCAL enable_indexscan = off"))
+        await s.execute(text("SET LOCAL enable_bitmapscan = off"))
+        job = await _load_job_full(s, job_id)
+        listed = [tr.tool_name for tr in job.task_results]
+
+    assert listed == expected
+
+
 async def test_the_jobs_query_status_filter_executes(pg_engine):
     """`AnalysisJob.status.in_(["pending", "running"])` in `jobs_query.py` hands raw
     lowercase strings to an enum column whose labels are uppercase.

@@ -29,6 +29,11 @@ backup step, migration ordering, and rollback for each deployment path.
 
 - Edge labels in the relationship graph are drawn smaller than node labels again. Sigma.js
   4.0 ignored their size and drew them at 12 px. Since 1.4.0.
+- On PostgreSQL, a job's tools are listed in workflow order, with *Computing analytics* and
+  *File similarity* always last. They used to appear in the order they finished, which
+  changed from one run to the next and could reshuffle while the page refreshed. The same
+  order now holds for the findings grouped by severity, the tool filter, `findings.json`
+  and the admin Tasks table. SQLite was not affected.
 
 ## [1.5.0] — 2026-12-05
 

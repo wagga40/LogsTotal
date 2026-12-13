@@ -298,7 +298,11 @@ class AnalysisJob(Base):
     log_file = relationship("LogFile", back_populates="jobs")
     workflow = relationship("WorkflowDef", back_populates="jobs")
     submitter = relationship("User", foreign_keys=[submitted_by_user_id])
-    task_results = relationship("TaskResult", back_populates="job", cascade="all, delete-orphan")
+    # Id order is display order: run_analysis creates every row up front, the workflow's tools
+    # as its YAML lists them and then the two post-processing steps. Without the order_by,
+    # PostgreSQL returned them in physical order, which each UPDATE changes, so the job page
+    # listed the tools in the order they finished (SQLite's job_id index hid it).
+    task_results = relationship("TaskResult", back_populates="job", cascade="all, delete-orphan", order_by="TaskResult.id")
     comments = relationship("Comment", cascade="all, delete-orphan", foreign_keys="Comment.job_id")
     ai_analyses = relationship("JobAiAnalysis", cascade="all, delete-orphan", foreign_keys="JobAiAnalysis.job_id", order_by="JobAiAnalysis.id")
     # Analyst tags. NOT `Finding.tags`, which is a JSON string of SIGMA rule tags — see JobTag.
