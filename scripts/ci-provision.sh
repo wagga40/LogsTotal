@@ -32,12 +32,12 @@ BIN_DIR="${HOME}/.local/bin"
 PDM_VENV="${HOME}/.ci-pdm"
 
 SHELLCHECK_VERSION="v0.12.0"
-# sqlite.org's own encoding: 3540100 is 3.54.1, published under /2026/.
-SQLITE_VERSION="3540100"
+# sqlite.org's own encoding: 3550000 is 3.55.0, published under /2026/.
+SQLITE_VERSION="3550000"
 SQLITE_YEAR="2026"
 SEVENZIP_VERSION="26.06"
 JQ_VERSION="1.8.2"
-PDM_VERSION="2.29.7"
+PDM_VERSION="2.29.8"
 # Kept in step with Taskfile.yml's TAILWIND_VERSION and the Dockerfile ARG — this one
 # compiles the CSS shipped in every release archive. tests/test_version_pins.py holds the
 # three copies together (they had drifted: 3.4.17 here, 3.4.19 elsewhere).
