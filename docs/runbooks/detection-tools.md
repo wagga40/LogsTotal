@@ -242,9 +242,9 @@ For a reproducible single-tool update, use an exact release tag and rules commit
 
 The updater resolves refs to commits and records checksums. `--allow-major` also applies
 to RSigma's pre-1.0 minor releases. Zircolite's container pin is changed separately after
-sample validation. Zircolite's engine and compiled rules are pinned to the `v4.10.2`
+sample validation. Zircolite's engine and compiled rules are pinned to the `v4.11.0`
 release. Its image uses the multi-platform manifest digest
-`sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d`
+`sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205`
 for AMD64 and ARM64.
 
 ---

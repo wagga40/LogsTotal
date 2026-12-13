@@ -3,7 +3,7 @@
     "tasks": [
       {
         "tool": "zircolite",
-        "docker_image": "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "docker_image": "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
         "rules_path": "tools/zircolite/rules/rules_linux.json",
         "timeout": 300,
         "extra_args": [],
@@ -30,7 +30,7 @@
     "tasks": [
       {
         "tool": "zircolite",
-        "docker_image": "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "docker_image": "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
         "rules_path": "tools/zircolite/rules/rules_linux.json",
         "timeout": 300,
         "options": {
@@ -111,7 +111,7 @@
     "tasks": [
       {
         "tool": "zircolite",
-        "docker_image": "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "docker_image": "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
         "rules_path": "tools/zircolite/rules/rules_linux.json",
         "timeout": 300,
         "extra_args": [],
@@ -168,7 +168,7 @@
       },
       {
         "tool": "zircolite",
-        "docker_image": "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "docker_image": "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
         "rules_path": "tools/zircolite/rules/rules_windows_all.json",
         "timeout": 300,
         "extra_args": [],
@@ -581,7 +581,7 @@
     "tasks": [
       {
         "tool": "zircolite",
-        "docker_image": "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "docker_image": "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
         "rules_path": "tools/zircolite/rules/rules_windows_all.json",
         "timeout": 300,
         "extra_args": [],
