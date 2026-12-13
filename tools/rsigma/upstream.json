@@ -1,17 +1,17 @@
 {
   "repo": "timescale/rsigma",
-  "version": "v0.29.0",
+  "version": "v0.31.0",
   "binaries": {
-    "rsigma-intel-lin": "df6de735c8f6ab3cbb0f1684cf536939fdd70c3b13bc4388629f4920dc50277f",
-    "rsigma-arm-lin": "85256b9f87128366ecd11508e311fd537f59c59371484fdddd6603fd2a1ea074",
-    "rsigma-mac": "c81df0c5af6ed7d0d2aeec3083d50928cfcf3de5c9784eff4c0d91f47b1aa236"
+    "rsigma-intel-lin": "248dbd4c181d160f37d300d6168e6cbda544be9dc87cdda5a83350b4be4031b8",
+    "rsigma-arm-lin": "3e4c6f0c78f8ac6c6e96c93def8591385da6593fcecd520fc1124b237d32eecf",
+    "rsigma-mac": "08a825e6bcde107f99432f5838f2205fe372c645ad2cce48f94375450d0bfe91"
   },
   "rules": {
     "repo": "SigmaHQ/sigma",
-    "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648",
-    "committed_at": "2026-12-02T12:58:21Z",
+    "commit": "97a340da810a1dc0a0f937caf462c912a9923528",
+    "committed_at": "2026-12-10T14:54:32Z",
     "trees": {
-      "rules": "52e8337bc34e56bb4a9021a86a95be3d95d8b30da7c0030275bc866504dbf8b3",
+      "rules": "0074e91fd7ce5bd27bb44c3c609f2c0617f4c4bf3563f8a6c0c18a4391edb2e2",
       "mappings": "0fd3c8a22d52629560f53c4e950a8c2e57f4e15ce3180a6983b632ac939fe3f4",
       "config": "b75b9cee72d802fa67e42ec5bcd5273357a5e61de5affde519ddd093e30f4057"
     }

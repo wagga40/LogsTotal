@@ -28,7 +28,7 @@
 # was tested with, whatever else the host has. A git checkout carries no tarball, so a
 # developer's own `task` wins there.
 
-LT_TASK_VERSION=3.54.0
+LT_TASK_VERSION=3.55.0
 # The oldest go-task that loads this Taskfile: `flatten:` includes arrived in 3.39.0.
 LT_TASK_MIN_VERSION=3.39.0
 LT_TASK_URL_BASE=https://github.com/go-task/task/releases/download
@@ -39,10 +39,10 @@ LT_TASK_BUNDLED_PLATFORMS="linux_amd64 linux_arm64"
 
 lt_task_sha256_pin() {
   case "$1" in
-    linux_amd64) echo 680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb ;;
-    linux_arm64) echo d7189d439d4a6058e39e1b2acd7c8b27acd4856691b408f23b242e4294e1df5b ;;
-    darwin_amd64) echo 0543b0844a725814c0412d3f4bed12873ce9ed0da207b15775f63a97d734aac0 ;;
-    darwin_arm64) echo 12a69fcf37bb8d5bc9150c44f9a936775b73e59ff044c2c245232f198c135637 ;;
+    linux_amd64) echo 82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03 ;;
+    linux_arm64) echo 6dadcfe592c04b1ac4cbb3175cf4388a61e01359ce699164a2ddf441a50d36db ;;
+    darwin_amd64) echo c52b69cddb55a495197a70926ec39c115fbeda60c018fafa50f14f931bab7088 ;;
+    darwin_arm64) echo d6629cdfda5a490e4290e8cba9641c12fe50c7a821689462fc76a1b83ade4c82 ;;
     *) return 1 ;;
   esac
 }
@@ -68,7 +68,7 @@ lt_task_platform() {
 }
 
 # _lt_task_version_string BIN — the X.Y.Z a go-task binary reports, or nothing. Current
-# releases print a bare `3.54.0`, older ones `Task version: v3.39.0 (h1:…)`.
+# releases print a bare `3.55.0`, older ones `Task version: v3.39.0 (h1:…)`.
 #
 # No pipes in this or the next function: the wrapper runs under `pipefail`, and a `| grep -q`
 # that exits on its first match hands the writer a SIGPIPE that fails the whole check.

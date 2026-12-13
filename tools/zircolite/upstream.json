@@ -1,13 +1,13 @@
 {
   "repo": "wagga40/Zircolite",
-  "version": "v4.10.2",
+  "version": "v4.11.0",
   "binaries": {},
   "rules": {
     "repo": "wagga40/Zircolite",
-    "commit": "c392a005c786950f7b1d4b2dffa396820c5df4c1",
-    "committed_at": "2026-12-02T02:58:58Z",
+    "commit": "b5e15df09eb0e1eb9d812b36a11a8ecef97817e3",
+    "committed_at": "2026-12-12T20:19:09Z",
     "trees": {
-      "rules": "c0911175d219910ad267a9ba8c920194ea294e9fbfa9b22f4317e9fee188a1f8"
+      "rules": "5e89fdd782c601590d82ce7f9c2ae5cd3fd3bd92a943508eddcfdf58900973b0"
     }
   }
 }

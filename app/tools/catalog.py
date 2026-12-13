@@ -58,7 +58,7 @@ TOOLS = {
             RuntimeProfile("linux", "tools/zircolite/rules/rules_linux.json"),
             RuntimeProfile("journald", "tools/zircolite/rules/rules_linux.json", options=(("config", "zircolite_journald.yaml"),)),
         ),
-        docker_image="wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        docker_image="wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
     ),
     "chainsaw": ToolSpec(
         "chainsaw",

@@ -19,10 +19,10 @@ Each tool's upstream licence text is committed alongside its binaries in
 | Component | Version | Licence | Upstream (corresponding source) |
 |---|---|---|---|
 | **Chainsaw** | 2.18.1 | GPL-3.0-only | <https://github.com/WithSecureOpenSource/chainsaw> |
-| **Hayabusa** | 4.5.1 | AGPL-3.0-only | <https://github.com/Yamato-Security/hayabusa> |
+| **Hayabusa** | 4.5.2 | AGPL-3.0-only | <https://github.com/Yamato-Security/hayabusa> |
 | **ChopChopGo** | 1.1.0 | GPL-3.0-only | <https://github.com/M00NLIG7/ChopChopGo> |
-| **RSigma** | 0.29.0 | MIT | <https://github.com/timescale/rsigma/tree/v0.29.0> |
-| **Zircolite** | 4.10.2, image `wagga40/zircolite` | LGPL-3.0-only | <https://github.com/wagga40/Zircolite> |
+| **RSigma** | 0.31.0 | MIT | <https://github.com/timescale/rsigma/tree/v0.31.0> |
+| **Zircolite** | 4.11.0, image `wagga40/zircolite` | LGPL-3.0-only | <https://github.com/wagga40/Zircolite> |
 | **Tailwind CSS CLI** (standalone, build-time only) | 4.3.5 | MIT | <https://github.com/tailwindlabs/tailwindcss> |
 
 **Binaries under GPL-3.0 and AGPL-3.0 carry a corresponding-source obligation.** The
@@ -106,11 +106,11 @@ declared in `Taskfile.yml` and refreshed with `./logstotal vendor:update`.
 |---|---|---|
 | htmx | 4.0.2 | BSD-2-Clause (<https://github.com/bigskysoftware/htmx>) |
 | htmx alpine-compat extension (`hx-alpine-compat.js`) | 4.0.2 | BSD-2-Clause (<https://github.com/bigskysoftware/htmx>) |
-| Alpine.js | 3.17.5 | MIT (<https://github.com/alpinejs/alpine>) |
+| Alpine.js | 3.17.6 | MIT (<https://github.com/alpinejs/alpine>) |
 | Tailwind CSS (browser build, dev mode only) | 4.3.5 | MIT (<https://github.com/tailwindlabs/tailwindcss>) |
 | Prism.js (+ json/sql/yaml, Tomorrow theme) | 1.30.0 | MIT (<https://github.com/PrismJS/prism>) |
-| Mermaid | 12.4.0 | MIT (<https://github.com/mermaid-js/mermaid>) |
-| Sigma.js | 4.0.6 | MIT (<https://github.com/jacomyal/sigma.js>) |
+| Mermaid | 12.4.1 | MIT (<https://github.com/mermaid-js/mermaid>) |
+| Sigma.js | 4.1.0 | MIT (<https://github.com/jacomyal/sigma.js>) |
 | @sigma/node-border (rewritten to a classic script by `vendor:update`) | 4.0.0 | MIT (<https://github.com/jacomyal/sigma.js>) |
 | graphology | 0.26.0 | MIT (<https://github.com/graphology/graphology>) |
 | graphology-library | 0.8.0 | MIT (<https://github.com/graphology/graphology>) |
@@ -128,7 +128,7 @@ base, so anyone handing a bundle on inherits these terms too.
 | Redis (`redis`) | 8.x | RSALv2, SSPLv1 or AGPL-3.0, at the recipient's choice | <https://github.com/redis/redis> |
 | PostgreSQL (`postgres`) | see `docker-compose.yml` | PostgreSQL Licence | <https://www.postgresql.org/ftp/source/> |
 | Caddy (`caddy`) | 2.x | Apache-2.0 | <https://github.com/caddyserver/caddy> |
-| socat (`alpine/socat`) | 1.8.1.1 | GPL-2.0-only | <http://www.dest-unreach.org/socat/> |
+| socat (`alpine/socat`) | 1.8.1.3 | GPL-2.0-only | <http://www.dest-unreach.org/socat/> |
 | Alpine Linux base | 3.24 | per package (`apk info -L`) | <https://gitlab.alpinelinux.org/alpine/aports> |
 
 They run unmodified, as separate processes reached over the network; none is linked into

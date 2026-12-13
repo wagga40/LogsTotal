@@ -7,10 +7,10 @@
   },
   "rules": {
     "repo": "SigmaHQ/sigma",
-    "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648",
-    "committed_at": "2026-12-02T12:58:21Z",
+    "commit": "97a340da810a1dc0a0f937caf462c912a9923528",
+    "committed_at": "2026-12-10T14:54:32Z",
     "trees": {
-      "rules": "15ac22dfb5af41cd261fa7b29dbb80dde0945547eaa73700e30da95e70e2e817",
+      "rules": "8f76287b9b7e2dd1c4e6b8407dda8bb729feec9fe0587fd0e1abe1ba2f1d4403",
       "mappings": "3a24e4aecaef32e5b2c1ac99d81bd5e7b414fe9d91bffc962e233ca9e1b6b566"
     }
   }

@@ -118,8 +118,8 @@ jobs:
           ls -l dist/release
 
       - name: Publish
-        # softprops/action-gh-release v3.0.4 — SHA-pinned like every other action here.
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+        # softprops/action-gh-release v3.0.5 — SHA-pinned like every other action here.
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           draft: ${{ inputs.draft == true }}

@@ -9,6 +9,27 @@ backup step, migration ordering, and rollback for each deployment path.
 
 ## [Unreleased]
 
+### Updated
+
+- Hayabusa 4.5.2, RSigma 0.31.0 and Zircolite 4.11.0 (image pinned by digest), with fresh
+  rule snapshots for all five engines. Chainsaw 2.18.1 and ChopChopGo 1.1.0 stay, with
+  refreshed SigmaHQ rules. Chainsaw, ChopChopGo and RSigma read the same SigmaHQ commit.
+- Checked against eight real EVTX uploads and every sample log: every engine reports the
+  same findings as before, except Zircolite on one file, where its refreshed rules now match
+  *Suspicious Network Command* four times, as the other engines already did.
+- Python dependencies, within their current constraints, among them FastAPI 0.168,
+  SQLAlchemy 2.1.10 and evtx 0.17. Explore now reads more of an EVTX that ends in a
+  truncated record: on a test file cut mid-record, 2,806 events where it read 2,754, with
+  the damaged record counted as an error.
+- Alpine 3.17.6, Mermaid 12.4.1 and Sigma.js 4.1.0 in the browser; the `./logstotal`
+  runner's pinned go-task 3.55.0; Garage built on Alpine 3.25; socat 1.8.1.3 for the port
+  forwarders.
+
+### Fixed
+
+- Edge labels in the relationship graph are drawn smaller than node labels again. Sigma.js
+  4.0 ignored their size and drew them at 12 px. Since 1.4.0.
+
 ## [1.5.0] — 2026-12-05
 
 ### Updated

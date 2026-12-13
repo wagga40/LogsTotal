@@ -175,6 +175,43 @@ describe('emphasis: edges', () => {
   });
 });
 
+// Sigma counts every edge between two nodes as one parallel group, hidden ones included,
+// and bows each member out. A typed edge whose co-occurrence twin is filtered away would
+// then curve beside nothing — 28 of 34 multi-edge pairs on a real entity graph.
+describe('emphasis: parallel edges bow only beside a visible sibling', () => {
+  const PAIRED = {
+    nodes: SAMPLE.nodes,
+    edges: [
+      [0, 1, 'job', 3],
+      [0, 1, 'hashes_to', 2],
+      [1, 0, 'logs_on_from', 1],
+      [2, 3, 'finding', 1],
+    ],
+    focal: 1,
+  };
+
+  it('bows every visible edge of a pair, whichever way each one points', () => {
+    const d = View.computeDecisions(graph(PAIRED), state());
+    assert.deepEqual([...d.bowed].sort(), ['j:0:1', 't:hashes_to:0:1', 't:logs_on_from:1:0']);
+  });
+
+  it('leaves an edge straight once its siblings are filtered away', () => {
+    const d = View.computeDecisions(graph(PAIRED), state({ hiddenKinds: new Set(['job']), hiddenRels: new Set(['logs_on_from']) }));
+    assert.notEqual(d.edgeLevels.get('t:hashes_to:0:1'), HIDDEN);
+    assert.equal(d.bowed.size, 0);
+  });
+
+  it('still bows the two edges a filter leaves visible', () => {
+    const d = View.computeDecisions(graph(PAIRED), state({ hiddenKinds: new Set(['job']) }));
+    assert.deepEqual([...d.bowed].sort(), ['t:hashes_to:0:1', 't:logs_on_from:1:0']);
+  });
+
+  it('never bows a lone edge', () => {
+    const d = View.computeDecisions(graph(PAIRED), state());
+    assert.ok(!d.bowed.has('f:2:3'));
+  });
+});
+
 describe('emphasis: labels are decoupled from level', () => {
   it('a MATCH does not force its label', () => {
     // Forcing bypasses labelRenderedSizeThreshold / labelDensity / labelGridCellSize —

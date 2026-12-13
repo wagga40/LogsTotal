@@ -187,7 +187,9 @@
         // instead of being drawn underneath the first, and it keeps its arrowhead (v3 could
         // not draw an arrow on a curve, so the 2nd+ parallel edge used to lose it).
         path: 'straight', // pathLine()'s registered name
-        parallelPath: 'curved',
+        // Sigma counts a hidden twin as a parallel sibling too; `bowed` holds only the
+        // edges that share their pair with another *visible* edge (see computeDecisions).
+        parallelPath: state.decisions && !state.decisions.bowed.has(key) ? 'straight' : 'curved',
         head: edge.rel ? 'arrow' : 'none',
         labelColor: schema.colors.kind.typed,
         labelSize: 9,

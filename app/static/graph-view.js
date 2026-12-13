@@ -612,16 +612,32 @@
 
     const edgeLevels = new Map();
     let visibleEdges = 0;
+    // Visible edges per unordered endpoint pair, whatever their direction or kind.
+    const pairs = new Map();
     for (const edge of decoded.edges) {
       const key = edgeKey(edge);
       const level = edgeLevel(edge, key, st, nodeLevels.get(edge.source), nodeLevels.get(edge.target));
       edgeLevels.set(key, level);
-      if (level > HIDDEN) visibleEdges++;
+      if (level > HIDDEN) {
+        visibleEdges++;
+        const pair = edge.source < edge.target ? edge.source + ':' + edge.target : edge.target + ':' + edge.source;
+        const keys = pairs.get(pair);
+        if (keys) keys.push(key);
+        else pairs.set(pair, [key]);
+      }
+    }
+    // Sigma groups every edge between two nodes as parallel and bows each one out, hidden
+    // members included, so a typed edge whose co-occurrence twin is filtered away would
+    // curve beside nothing. Only an edge with a visible sibling is drawn curved.
+    const bowed = new Set();
+    for (const keys of pairs.values()) {
+      if (keys.length > 1) for (const key of keys) bowed.add(key);
     }
 
     return {
       nodeLevels: nodeLevels,
       edgeLevels: edgeLevels,
+      bowed: bowed,
       forced: forced,
       selection: st.selection,
       counts: {

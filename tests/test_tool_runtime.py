@@ -77,7 +77,7 @@ def test_profile_merges_options_replaces_lists_and_does_not_mutate():
     assert result["extra_args"] == ["--flag"]
     assert result["docker_options"] == ["--network=none"]
     assert result["timeout"] == 123
-    assert result["docker_image"].startswith("wagga40/zircolite:4.10.2@sha256:")
+    assert result["docker_image"].startswith("wagga40/zircolite:4.11.0@sha256:")
     result["options"]["config"] = "other"
     assert task == original
     assert resolve_task_config({"tool": "zircolite", "profile": "journald"})["options"] == {"config": "zircolite_journald.yaml"}
@@ -150,7 +150,7 @@ def test_profile_images_and_custom_overrides_are_available_before_install(tmp_pa
     assert result.returncode == 0, result.stderr
     assert set(result.stdout.splitlines()) == {
         "registry.example/tool:2",
-        "wagga40/zircolite:4.10.2@sha256:72d6a7df6a0eec14935ee6684fe1d268712cad4177e90ece458b921b0c8ccf6d",
+        "wagga40/zircolite:4.11.0@sha256:3a92cc346254c66b329fa3b2571e6c7ac19d86acf743b7b45d00b26ef9b0d205",
     }
 
 

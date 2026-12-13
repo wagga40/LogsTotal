@@ -3,7 +3,7 @@
  *
  * THREE THINGS THIS FILE EXISTS TO GET RIGHT:
  *
- * 1. The bundle is 5.8 MB (12.4.0). It is fetched **only** when a `pre.mermaid` actually appears, so
+ * 1. The bundle is 5.8 MB (12.4.1). It is fetched **only** when a `pre.mermaid` actually appears, so
  *    a job page with no diagram — which is most of them — pays nothing. `docs/index.html`
  *    loads mermaid eagerly instead, and should: on that page diagrams are the content.
  *

@@ -139,6 +139,6 @@ dev = [
     "pytest-xdist>=3.8.0",
 ]
 docs = [
-    "zensical==0.1.4",
+    "zensical==0.1.6",
     "markdown-callouts==0.4.0",
 ]
