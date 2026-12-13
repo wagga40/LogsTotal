@@ -106,11 +106,11 @@ declared in `Taskfile.yml` and refreshed with `./logstotal vendor:update`.
 |---|---|---|
 | htmx | 4.0.2 | BSD-2-Clause (<https://github.com/bigskysoftware/htmx>) |
 | htmx alpine-compat extension (`hx-alpine-compat.js`) | 4.0.2 | BSD-2-Clause (<https://github.com/bigskysoftware/htmx>) |
-| Alpine.js | 3.17.5 | MIT (<https://github.com/alpinejs/alpine>) |
+| Alpine.js | 3.17.6 | MIT (<https://github.com/alpinejs/alpine>) |
 | Tailwind CSS (browser build, dev mode only) | 4.3.5 | MIT (<https://github.com/tailwindlabs/tailwindcss>) |
 | Prism.js (+ json/sql/yaml, Tomorrow theme) | 1.30.0 | MIT (<https://github.com/PrismJS/prism>) |
-| Mermaid | 12.4.0 | MIT (<https://github.com/mermaid-js/mermaid>) |
-| Sigma.js | 4.0.6 | MIT (<https://github.com/jacomyal/sigma.js>) |
+| Mermaid | 12.4.1 | MIT (<https://github.com/mermaid-js/mermaid>) |
+| Sigma.js | 4.1.0 | MIT (<https://github.com/jacomyal/sigma.js>) |
 | @sigma/node-border (rewritten to a classic script by `vendor:update`) | 4.0.0 | MIT (<https://github.com/jacomyal/sigma.js>) |
 | graphology | 0.26.0 | MIT (<https://github.com/graphology/graphology>) |
 | graphology-library | 0.8.0 | MIT (<https://github.com/graphology/graphology>) |
