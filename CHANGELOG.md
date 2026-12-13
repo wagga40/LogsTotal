@@ -9,6 +9,8 @@ backup step, migration ordering, and rollback for each deployment path.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-13
+
 ### Updated
 
 - Hayabusa 4.5.2, RSigma 0.31.0 and Zircolite 4.11.0 (image pinned by digest), with fresh
@@ -507,7 +509,8 @@ side, with the context an analyst needs to act on it.
   directory.
 - `./logstotal deploy:env-scaffold` generates the Garage secrets.
 
-[Unreleased]: https://github.com/wagga40/LogsTotal/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/wagga40/LogsTotal/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/wagga40/LogsTotal/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/wagga40/LogsTotal/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/wagga40/LogsTotal/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/wagga40/LogsTotal/compare/v1.4.0...v1.4.1
